@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MediaShift · Convert your videos to MP3 or MP4</title>
+  <meta name="description" content="Convert your own video and audio files to MP3 or MP4 right in your browser. Nothing is uploaded to a server.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237c5cff'/%3E%3Cpath d='M24 18l24 14-24 14z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16"/><path d="M24 18l24 14-24 14z"/></svg>
+      </span>
+      MediaShift
+    </div>
+    <span class="badge">100% in your browser</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Turn any video file into <span class="grad">MP3</span> or <span class="grad">MP4</span></h1>
+      <p class="sub">Drop in a video or audio file from your device, pick a format, and download the result. Your file never leaves your computer.</p>
+    </section>
+
+    <section class="card" id="app">
+      <!-- Step 1: pick a file -->
+      <label class="drop" id="drop" for="file">
+        <input type="file" id="file" accept="video/*,audio/*,.mkv,.flv,.avi,.mov,.wmv,.webm,.m4a,.wav,.ogg,.flac">
+        <svg class="drop-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <strong>Drag &amp; drop your file here</strong>
+        <span>or <u>browse</u> · MP4, MOV, MKV, WEBM, AVI, WAV, M4A and more</span>
+      </label>
+
+      <div class="file-row hidden" id="fileRow">
+        <div class="file-meta">
+          <div class="file-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M15 10l4.55-2.28A1 1 0 0121 8.62v6.76a1 1 0 01-1.45.9L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div>
+            <div class="file-name" id="fileName"></div>
+            <div class="file-size" id="fileSize"></div>
+          </div>
+        </div>
+        <button class="link-btn" id="changeFile" type="button">Change</button>
+      </div>
+
+      <!-- Step 2: choose format -->
+      <div class="options" id="options">
+        <div class="format-toggle" role="radiogroup" aria-label="Output format">
+          <button type="button" class="fmt active" data-format="mp3" role="radio" aria-checked="true">
+            <span class="fmt-title">MP3</span><span class="fmt-desc">Audio only</span>
+          </button>
+          <button type="button" class="fmt" data-format="mp4" role="radio" aria-checked="false">
+            <span class="fmt-title">MP4</span><span class="fmt-desc">Video + audio</span>
+          </button>
+        </div>
+
+        <div class="settings" data-for="mp3">
+          <label for="bitrate">Audio quality</label>
+          <select id="bitrate">
+            <option value="128k">128 kbps · smaller file</option>
+            <option value="192k" selected>192 kbps · recommended</option>
+            <option value="256k">256 kbps · high</option>
+            <option value="320k">320 kbps · best</option>
+          </select>
+        </div>
+
+        <div class="settings hidden" data-for="mp4">
+          <label for="quality">Video quality</label>
+          <select id="quality">
+            <option value="fast">Fast · no re-encode for MP4/MOV files</option>
+            <option value="high" selected>High · re-encode (H.264, CRF 20)</option>
+            <option value="balanced">Balanced · re-encode (H.264, CRF 26)</option>
+            <option value="small">Small · 720p max (H.264, CRF 28)</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="primary" id="convert" type="button" disabled>
+        <span id="convertLabel">Choose a file to start</span>
+      </button>
+
+      <!-- Progress -->
+      <div class="progress hidden" id="progress">
+        <div class="progress-head">
+          <span id="status">Preparing…</span>
+          <span id="percent">0%</span>
+        </div>
+        <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+        <button class="link-btn" id="cancel" type="button">Cancel</button>
+      </div>
+
+      <!-- Result -->
+      <div class="result hidden" id="result">
+        <div class="result-check" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="result-info">
+          <strong id="resultName"></strong>
+          <span id="resultSize"></span>
+        </div>
+        <audio id="previewAudio" controls class="hidden"></audio>
+        <video id="previewVideo" controls playsinline class="hidden"></video>
+        <a class="primary download" id="download" download>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Download
+        </a>
+        <button class="link-btn" id="again" type="button">Convert another file</button>
+      </div>
+
+      <div class="error hidden" id="error" role="alert"></div>
+
+      <details class="log">
+        <summary>Show technical log</summary>
+        <pre id="log"></pre>
+      </details>
+    </section>
+
+    <section class="features">
+      <div class="feature">
+        <h3>Private by design</h3>
+        <p>Conversion runs locally with FFmpeg compiled to WebAssembly. No uploads, no accounts, no tracking.</p>
+      </div>
+      <div class="feature">
+        <h3>Works with most formats</h3>
+        <p>MP4, MOV, MKV, WEBM, AVI, FLV, WMV, WAV, M4A, OGG, FLAC and more.</p>
+      </div>
+      <div class="feature">
+        <h3>Free and open</h3>
+        <p>A static site you can host anywhere, including GitHub Pages.</p>
+      </div>
+    </section>
+
+    <p class="fine">Only convert files you own or have permission to use. The first conversion downloads the FFmpeg engine (about 30&nbsp;MB), and your browser caches it after that. Large videos can take a while, because everything runs on your device.</p>
+  </main>
+
+  <footer>Powered by <a href="https://ffmpegwasm.netlify.app/" target="_blank" rel="noopener">ffmpeg.wasm</a></footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
