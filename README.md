@@ -250,3 +250,8 @@ Thanks to the following people for providing the UI translations:
 * Saiv46 - Russian
 * tototo (@vvto33) - Japanese
 * XDgierman - Polish
+
+## Web converter (MP3 / MP4)
+
+The [`web/`](web/) folder holds a separate static website that converts your own video
+or audio files to MP3 or MP4 in the browser. See [web/README.md](web/README.md).
